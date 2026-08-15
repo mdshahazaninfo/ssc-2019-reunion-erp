@@ -31,7 +31,7 @@ GitHub Pages frontend + Google Apps Script backend + Google Sheets database + Go
 
 ```javascript
 setProjectProperty('GOOGLE_CLIENT_ID', 'YOUR_CLIENT_ID.apps.googleusercontent.com');
-setProjectProperty('PUBLIC_SITE_URL', 'https://YOUR-USERNAME.github.io/ssc-2019-reunion-erp');
+setProjectProperty('PUBLIC_SITE_URL', 'https://mdshahazaninfo.github.io/ssc-2019-reunion-erp');
 ```
 
 7. Deploy Apps Script as Web App: Execute as **Me**, access **Anyone**.
