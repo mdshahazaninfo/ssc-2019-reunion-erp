@@ -1,0 +1,66 @@
+const APP = Object.freeze({
+  TZ: 'Asia/Dhaka',
+  SHEETS: {
+    USERS: '00_Users_Roles', SETTINGS: '01_Settings', REG: '02_Registration',
+    FAMILY: '03_Family_Members', PAYMENT: '04_Payment', ATTENDANCE: '05_Attendance',
+    COMMITTEE: '06_Committee', VOLUNTEER: '07_Volunteer', SPONSOR: '08_Sponsor',
+    NOTICE: '09_Notice', GALLERY: '10_Gallery', EMAIL_LOG: '11_Email_Log',
+    WA_LOG: '12_WhatsApp_Log', QUEUE: '13_Notification_Queue', LOG: '14_System_Log',
+    FILES: '15_File_Index', DELETED: '16_Deleted_Data', BACKUP: '17_Backup_Log'
+  },
+  ROLES: ['SUPER_ADMIN','ADMIN','FINANCE_ADMIN','ATTENDANCE_OPERATOR','COMMITTEE_VIEWER','REPORT_VIEWER'],
+  EDIT_ROLES: ['SUPER_ADMIN','ADMIN'],
+  PAYMENT_ROLES: ['SUPER_ADMIN','ADMIN','FINANCE_ADMIN'],
+  ATTENDANCE_ROLES: ['SUPER_ADMIN','ADMIN','ATTENDANCE_OPERATOR']
+});
+
+const HEADERS = Object.freeze({
+  USERS: ['USER_ID','EMAIL','NAME','ROLE','STATUS','CREATED_AT','CREATED_BY','LAST_LOGIN'],
+  SETTINGS: ['KEY','VALUE','DESCRIPTION','PUBLIC'],
+  REG: ['CREATED_AT','REGISTRATION_ID','SECURE_TOKEN','FULL_NAME','NICKNAME','FATHER_NAME','MOTHER_NAME','GENDER','DATE_OF_BIRTH','BLOOD_GROUP','MOBILE','WHATSAPP','EMAIL','FACEBOOK','SCHOOL_NAME','SSC_BATCH','ROLL','SSC_REGISTRATION_NO','GROUP','SECTION','SHIFT','PROFESSION','COMPANY','DESIGNATION','OFFICE_ADDRESS','PRESENT_ADDRESS','PERMANENT_ADDRESS','DISTRICT','UPAZILA','MARITAL_STATUS','SPOUSE_NAME','CHILDREN_COUNT','FAMILY_JOINING_COUNT','EMERGENCY_NAME','EMERGENCY_RELATION','EMERGENCY_MOBILE','PROFILE_PHOTO_FILE_ID','REGISTRATION_STATUS','PAYMENT_STATUS','PASS_STATUS','RECORD_STATUS','UPDATED_AT','UPDATED_BY','DELETE_REASON'],
+  FAMILY: ['FAMILY_ID','REGISTRATION_ID','NAME','RELATION','AGE_GROUP','PHONE','CREATED_AT'],
+  PAYMENT: ['PAYMENT_ID','REGISTRATION_ID','METHOD','SENDER_MOBILE','TRANSACTION_ID','AMOUNT','PAYMENT_DATE','SCREENSHOT_FILE_ID','STATUS','REVIEWED_AT','REVIEWED_BY','REVIEW_NOTE','CREATED_AT'],
+  ATTENDANCE: ['ATTENDANCE_ID','REGISTRATION_ID','FULL_NAME','CHECK_IN_TIME','CHECK_OUT_TIME','GATE','OPERATOR_EMAIL','STATUS','REMARKS'],
+  COMMITTEE: ['MEMBER_ID','NAME','DESIGNATION','PHOTO_URL','PHONE','EMAIL','FACEBOOK','SORT_ORDER','STATUS'],
+  VOLUNTEER: ['VOLUNTEER_ID','NAME','AREA','PHONE','DUTY_STATUS','STATUS'],
+  SPONSOR: ['SPONSOR_ID','NAME','LOGO_URL','WEBSITE','CONTACT','PACKAGE','SORT_ORDER','STATUS'],
+  NOTICE: ['NOTICE_ID','TITLE','BODY','PUBLISH_DATE','EXPIRY_DATE','STATUS','CREATED_BY','CREATED_AT'],
+  GALLERY: ['MEDIA_ID','TITLE','TYPE','URL','THUMBNAIL_URL','STATUS','SORT_ORDER','CREATED_AT'],
+  EMAIL_LOG: ['LOG_ID','REGISTRATION_ID','RECIPIENT','TEMPLATE','SUBJECT','STATUS','SENT_AT','ERROR'],
+  WA_LOG: ['LOG_ID','REGISTRATION_ID','RECIPIENT','TEMPLATE','MESSAGE_ID','STATUS','SENT_AT','ERROR'],
+  QUEUE: ['QUEUE_ID','REGISTRATION_ID','CHANNEL','RECIPIENT','TEMPLATE','PAYLOAD_JSON','STATUS','ATTEMPT_COUNT','CREATED_AT','SENT_AT','LAST_ERROR'],
+  LOG: ['LOG_ID','DATE_TIME','USER_EMAIL','ROLE','ACTION','ENTITY_TYPE','ENTITY_ID','OLD_VALUE','NEW_VALUE','STATUS'],
+  FILES: ['FILE_INDEX_ID','REGISTRATION_ID','CATEGORY','FILE_ID','FILE_NAME','MIME_TYPE','CREATED_AT','STATUS'],
+  DELETED: ['DELETE_ID','ENTITY_TYPE','ENTITY_ID','SNAPSHOT_JSON','DELETED_BY','DELETED_AT','DELETE_REASON'],
+  BACKUP: ['BACKUP_ID','FILE_ID','FILE_NAME','CREATED_BY','CREATED_AT','STATUS','ERROR']
+});
+
+function getProjectProperty(key, fallback) {
+  const v = PropertiesService.getScriptProperties().getProperty(key);
+  return v === null || v === '' ? fallback : v;
+}
+function setProjectProperty(key, value) {
+  PropertiesService.getScriptProperties().setProperty(key, String(value));
+  return {ok:true,key:key};
+}
+function getDb() {
+  const id = getProjectProperty('SHEET_ID','');
+  if (!id) throw new Error('Run setupProject() first.');
+  return SpreadsheetApp.openById(id);
+}
+function getSheet(name) {
+  const sh = getDb().getSheetByName(name);
+  if (!sh) throw new Error('Missing sheet: ' + name);
+  return sh;
+}
+function getSetting(key, fallback) {
+  const r = getObjects(APP.SHEETS.SETTINGS).find(x => String(x.KEY) === String(key));
+  return r && r.VALUE !== '' ? r.VALUE : fallback;
+}
+function getPublicSettings() {
+  const out = {};
+  getObjects(APP.SHEETS.SETTINGS).forEach(r => {
+    if (String(r.PUBLIC).toUpperCase() === 'TRUE') out[r.KEY] = r.VALUE;
+  });
+  return out;
+}

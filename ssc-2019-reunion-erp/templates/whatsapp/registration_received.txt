@@ -1,0 +1,1 @@
+প্রিয় {{1}}, Registration ID: {{2}}, Payment: {{3}}, Status: {{4}}
